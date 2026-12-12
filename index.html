@@ -607,7 +607,9 @@
     .review-card.is-pressed .review-meta { color: rgba(255, 255, 255, 0.8); }
     .review-card.is-pressed .review-author { color: var(--white); }
 
-    @media (hover: hover) {
+    /* pointer: fine too — some Android WebViews (e.g. Naver) report
+       hover: hover, and a tapped card then stays stuck in :hover. */
+    @media (hover: hover) and (pointer: fine) {
       .reviews-track:has(.review-card:hover) { animation-play-state: paused; }
       .review-card:hover { background: var(--black); border-color: #cccccc; }
       .review-card:hover .review-mark { color: var(--white); }
