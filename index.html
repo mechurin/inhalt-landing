@@ -1576,33 +1576,37 @@
         resizeTimer = setTimeout(setDistance, 150);
       });
 
-      // Pause and darken the card only while it is being pressed.
       let pressed = null;
+      const press = (card) => {
+        pressed = card;
+        card.classList.add('is-pressed');
+        track.classList.add('is-paused');
+      };
       const release = () => {
         if (pressed) pressed.classList.remove('is-pressed');
         pressed = null;
         track.classList.remove('is-paused');
       };
-      track.addEventListener('touchstart', (e) => {
-        release();
-        pressed = e.target.closest('.review-card');
-        if (!pressed) return;
-        pressed.classList.add('is-pressed');
-        track.classList.add('is-paused');
-      }, { passive: true });
-      track.addEventListener('touchend', release);
-      // In-app browsers (e.g. Naver) cancel the touch when their own
-      // long-press kicks in, and no touchend follows. Stay paused until the
-      // next touch or scroll instead of resuming under the finger.
-      track.addEventListener('touchcancel', () => {
-        const done = () => {
+
+      if (/NAVER\(inapp/i.test(navigator.userAgent)) {
+        // Naver's in-app browser steals long presses, so there a tap
+        // toggles the pause instead of press-and-hold.
+        track.addEventListener('click', (e) => {
+          const card = e.target.closest('.review-card');
+          const wasPressed = card && card === pressed;
           release();
-          document.removeEventListener('touchstart', done, true);
-          window.removeEventListener('scroll', done);
-        };
-        document.addEventListener('touchstart', done, { capture: true, passive: true });
-        window.addEventListener('scroll', done, { passive: true });
-      });
+          if (card && !wasPressed) press(card);
+        });
+      } else {
+        // Pause and darken the card only while it is being pressed.
+        track.addEventListener('touchstart', (e) => {
+          release();
+          const card = e.target.closest('.review-card');
+          if (card) press(card);
+        }, { passive: true });
+        track.addEventListener('touchend', release);
+        track.addEventListener('touchcancel', release);
+      }
     });
 
     /* ── Contact copy-to-clipboard ───────────────────────────────── */
