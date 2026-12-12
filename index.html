@@ -596,15 +596,15 @@
       transition: color 0.25s ease;
     }
 
-    @media (max-width: 768px) {
-      .reviews-track:has(.review-card:active) { animation-play-state: paused; }
-      .review-card:active { background: var(--black); border-color: #cccccc; }
-      .review-card:active .review-mark { color: var(--white); }
-      .review-card:active .review-text { color: var(--white); }
-      .review-card:active .review-foot { border-bottom-color: rgba(255, 255, 255, 0.2); }
-      .review-card:active .review-meta { color: rgba(255, 255, 255, 0.8); }
-      .review-card:active .review-author { color: var(--white); }
-    }
+    /* Touch press-and-hold, toggled from JS: in-app browsers (e.g. Naver)
+       don't reliably apply :active or :has(). */
+    .reviews-track.is-paused { animation-play-state: paused; }
+    .review-card.is-pressed { background: var(--black); border-color: #cccccc; }
+    .review-card.is-pressed .review-mark { color: var(--white); }
+    .review-card.is-pressed .review-text { color: var(--white); }
+    .review-card.is-pressed .review-foot { border-bottom-color: rgba(255, 255, 255, 0.2); }
+    .review-card.is-pressed .review-meta { color: rgba(255, 255, 255, 0.8); }
+    .review-card.is-pressed .review-author { color: var(--white); }
 
     @media (hover: hover) {
       .reviews-track:has(.review-card:hover) { animation-play-state: paused; }
@@ -1575,9 +1575,22 @@
         resizeTimer = setTimeout(setDistance, 150);
       });
 
-      // iOS Safari only applies :active styles on tap when a touchstart
-      // listener is bound somewhere on the element (or an ancestor).
-      track.addEventListener('touchstart', () => {}, { passive: true });
+      // Pause and darken the card only while it is being pressed.
+      let pressed = null;
+      const release = () => {
+        if (pressed) pressed.classList.remove('is-pressed');
+        pressed = null;
+        track.classList.remove('is-paused');
+      };
+      track.addEventListener('touchstart', (e) => {
+        release();
+        pressed = e.target.closest('.review-card');
+        if (!pressed) return;
+        pressed.classList.add('is-pressed');
+        track.classList.add('is-paused');
+      }, { passive: true });
+      track.addEventListener('touchend', release);
+      track.addEventListener('touchcancel', release);
     });
 
     /* ── Contact copy-to-clipboard ───────────────────────────────── */
