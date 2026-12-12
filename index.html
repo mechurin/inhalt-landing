@@ -557,6 +557,7 @@
       border: 1px solid var(--body);
       border-radius: var(--r-card);
       transition: background 0.25s ease, border-color 0.25s ease;
+      -webkit-touch-callout: none;
     }
 
     .review-mark svg { display: block; width: 22px; height: 30px; }
@@ -1590,7 +1591,18 @@
         track.classList.add('is-paused');
       }, { passive: true });
       track.addEventListener('touchend', release);
-      track.addEventListener('touchcancel', release);
+      // In-app browsers (e.g. Naver) cancel the touch when their own
+      // long-press kicks in, and no touchend follows. Stay paused until the
+      // next touch or scroll instead of resuming under the finger.
+      track.addEventListener('touchcancel', () => {
+        const done = () => {
+          release();
+          document.removeEventListener('touchstart', done, true);
+          window.removeEventListener('scroll', done);
+        };
+        document.addEventListener('touchstart', done, { capture: true, passive: true });
+        window.addEventListener('scroll', done, { passive: true });
+      });
     });
 
     /* ── Contact copy-to-clipboard ───────────────────────────────── */
