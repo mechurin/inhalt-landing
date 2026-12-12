@@ -1589,13 +1589,14 @@
       };
 
       if (/NAVER\(inapp/i.test(navigator.userAgent)) {
-        // Naver's in-app browser steals long presses, so there a tap
-        // toggles the pause instead of press-and-hold.
+        // Naver's in-app browser steals long presses, so there tapping a
+        // card pauses it and tapping the same card again resumes.
         track.addEventListener('click', (e) => {
           const card = e.target.closest('.review-card');
-          const wasPressed = card && card === pressed;
+          if (!card) return;
+          const wasPressed = card === pressed;
           release();
-          if (card && !wasPressed) press(card);
+          if (!wasPressed) press(card);
         });
       } else {
         // Pause and darken the card only while it is being pressed.
